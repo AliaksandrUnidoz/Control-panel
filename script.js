@@ -547,7 +547,6 @@ $(document).ready(function(){
 
     loadInitialVersion()
     initLanguageSwitcher();
-    setInterval(updateData, 500)
 
     $('#stopBtn').click(function() {
         stopRobot()
@@ -746,14 +745,34 @@ function changeLanguage(lang) {
     });
 
     document.documentElement.lang = lang;
+
+    const languageSelect = document.getElementById("languageSelect");
+    const selectedLanguageLabel = document.getElementById("selectedLanguageLabel");
+    const selectedLanguageShort = document.getElementById("selectedLanguageShort");
+    const selectedOption = document.querySelector(`.language-option[data-lang="${lang}"]`);
+
+    if (languageSelect) {
+        languageSelect.value = lang;
+    }
+
+    if (selectedOption) {
+        if (selectedLanguageLabel) {
+            selectedLanguageLabel.textContent = selectedOption.textContent;
+        }
+        if (selectedLanguageShort) {
+            selectedLanguageShort.textContent = selectedOption.dataset.short;
+        }
+    }
+
+    document.querySelectorAll(".language-option").forEach((option) => {
+        option.classList.toggle("active", option.dataset.lang === lang);
+    });
 }
 
 function initLanguageSwitcher(variables) {
     const languageSelect = document.getElementById("languageSelect");
     const languageSwitcher = document.querySelector(".language-switcher");
     const languageButton = document.getElementById("languageButton");
-    const selectedLanguageLabel = document.getElementById("selectedLanguageLabel");
-    const selectedLanguageShort = document.getElementById("selectedLanguageShort");
     const languageOptions = document.querySelectorAll(".language-option");
 
     if (!languageSelect || !languageSwitcher || !languageButton) {
@@ -784,6 +803,15 @@ function initLanguageSwitcher(variables) {
             const plc_lang = variables[44];
             const lang = langValue[Number(plc_lang)] || 'pl';
             changeLanguage(lang);
+        })
+        .fail((request, textStatus, errorThrown) => {
+            console.error("Could not load the saved language; using Polish.", errorThrown || textStatus);
+            changeLanguage("pl");
+        })
+        .always(() => {
+            document.body.classList.remove("language-loading");
+            document.body.setAttribute("aria-busy", "false");
+            setInterval(updateData, 500);
         });
 
     languageButton.addEventListener("click", (event) => {
@@ -822,20 +850,6 @@ function initLanguageSwitcher(variables) {
             $.post(url,sdata);
 
             changeLanguage(lang);
-
-            if (selectedLanguageLabel) {
-                selectedLanguageLabel.textContent = option.textContent;
-            }
-
-            if (selectedLanguageShort) {
-                selectedLanguageShort.textContent = option.dataset.short;
-            }
-
-            languageOptions.forEach((languageOption) => {
-                languageOption.classList.remove("active");
-            });
-
-            option.classList.add("active");
             closeMenu();
         });
     });
