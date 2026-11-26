@@ -56,7 +56,7 @@ const translations = {
         advancedAlignmentDifferenceLabel: "Dopuszczalna różnica wyrównania się:",
         advancedMinFullWashAngleLabel: "Minimalny dystans do pełnego obrotu ramienia:",
         advancedSensorArmDistanceLabel: "Dystans między prawym czujnikiem a ramieniem:",
-        advancedFrontCorrectionLabel: "Korekta dystansu z przodu:",
+        advancedFrontCorrectionLabel: "Korekta skręcania:",
         advancedStepsLabel: "Ilość kroków:",
         advancedWashVelocityLabel: "Prędkość ramienia w trybie ręcznym:",
         advancedWashCountTitle: "Ilość mycia",
