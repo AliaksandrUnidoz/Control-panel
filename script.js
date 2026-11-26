@@ -1,4 +1,15 @@
 const body = document.body
+const langValue = [
+    'pl',
+    'en',
+    'de',
+    'fr',
+    'es',
+    'ro',
+    'bg',
+    'hu'
+]
+
 const translations = {
     pl: {
         panelTitle: "Panel Sterowania",
@@ -27,7 +38,7 @@ const translations = {
         settingsProgram2: "Prog 2",
         settingsProgram3: "Prog 3",
         advancedBtn: "Zaawansowane",
-        workTime: "Czas pracy robota: 2H : 1M",
+        workTime: "Czas pracy robota: ",
         unitMm: "mm",
         robotAlt: "Robot przemysłowy",
         program1Title: "Zmiana parametrów programu N1",
@@ -90,7 +101,7 @@ const translations = {
         settingsProgram2: "Prog 2",
         settingsProgram3: "Prog 3",
         advancedBtn: "Advanced",
-        workTime: "Robot work time: 2H : 1M",
+        workTime: "Robot work time: ",
         unitMm: "mm",
         robotAlt: "Industrial robot",
         program1Title: "Program 1 parameter change",
@@ -153,7 +164,7 @@ const translations = {
         settingsProgram2: "Prg 2",
         settingsProgram3: "Prg 3",
         advancedBtn: "Erweitert",
-        workTime: "Roboterlaufzeit: 2H : 1M",
+        workTime: "Roboterlaufzeit: ",
         unitMm: "mm",
         robotAlt: "Industrieroboter",
         program1Title: "Parameteränderung von Programm 1",
@@ -216,7 +227,7 @@ const translations = {
         settingsProgram2: "Prog 2",
         settingsProgram3: "Prog 3",
         advancedBtn: "Avancé",
-        workTime: "Temps de travail du robot : 2H : 1M",
+        workTime: "Temps de travail du robot : ",
         unitMm: "mm",
         robotAlt: "Robot industriel",
         program1Title: "Modification des paramètres du programme 1",
@@ -279,7 +290,7 @@ const translations = {
         settingsProgram2: "Prog 2",
         settingsProgram3: "Prog 3",
         advancedBtn: "Avanzado",
-        workTime: "Tiempo de trabajo del robot: 2H : 1M",
+        workTime: "Tiempo de trabajo del robot: ",
         unitMm: "mm",
         robotAlt: "Robot industrial",
         program1Title: "Cambio de parámetros del programa 1",
@@ -342,7 +353,7 @@ const translations = {
         settingsProgram2: "Prog 2",
         settingsProgram3: "Prog 3",
         advancedBtn: "Avansat",
-        workTime: "Timp de lucru robot: 2H : 1M",
+        workTime: "Timp de lucru robot: ",
         unitMm: "mm",
         robotAlt: "Robot industrial",
         program1Title: "Schimbarea parametrilor programului 1",
@@ -405,7 +416,7 @@ const translations = {
         settingsProgram2: "Прог 2",
         settingsProgram3: "Прог 3",
         advancedBtn: "Разширени",
-        workTime: "Работно време на робота: 2H : 1M",
+        workTime: "Работно време на робота: ",
         unitMm: "мм",
         robotAlt: "Индустриален робот",
         program1Title: "Промяна на параметрите на програма 1",
@@ -468,7 +479,7 @@ const translations = {
         settingsProgram2: "Prog 2",
         settingsProgram3: "Prog 3",
         advancedBtn: "Haladó",
-        workTime: "Robot munkaidő: 2H : 1M",
+        workTime: "Robot munkaidő: ",
         unitMm: "mm",
         robotAlt: "Ipari robot",
         program1Title: "Program 1 paraméterváltoztatása",
@@ -526,6 +537,8 @@ const frontDistance = document.querySelector('#front-distance .distance-value')
 const rightTopDistance = document.querySelector('#right-top-distance .distance-value')
 const rightBottomDistance = document.querySelector('#right-bottom-distance .distance-value')
 const workTimeText = document.querySelector('#workTimeText')
+const workTimeHours = document.querySelector('#workTimeHours')
+const workTimeMinutes    = document.querySelector('#workTimeMinutes')
 const softwareVersion = document.querySelector('#softwareVersion')
 
 //connection with PLC //
@@ -533,6 +546,7 @@ $(document).ready(function(){
     $.ajaxSetup({ cache: false });
 
     loadInitialVersion()
+    initLanguageSwitcher();
     setInterval(updateData, 500)
 
     $('#stopBtn').click(function() {
@@ -586,6 +600,7 @@ function updateData() {
         const variables = parsePLCVariables(result)
         error(variables)
         lowVoltageBattery(variables)
+        chosenProgram(variables)
         lights(variables)
         updateWorkMode(variables)
         positionRobot(variables)
@@ -612,8 +627,6 @@ function lowVoltageBattery(variables) {
         return
     }
     const batteryTile = document.querySelector('.battery-display')
-    // const lowVoltageIndex = 10
-    // const lowVoltage = variables.length > lowVoltageIndex ? parseInt(variables[lowVoltageIndex], 10) : 0
     const lowVoltage = variables[7]
 
     if (lowVoltage === 1) {
@@ -644,6 +657,26 @@ function lowVoltageBattery(variables) {
             batteryIcon.src = ''
             batteryIcon.alt = ''
         }
+    }
+}
+// added styles for auto program buttons based on PLC variables
+function chosenProgram(variables) {
+    if (variables[10] == 1) {
+        autoBtn1.classList.add('active')
+        autoBtn2.classList.remove('active')
+        autoBtn3.classList.remove('active')
+    } else if (variables[10] == 2) {
+        autoBtn1.classList.remove('active')
+        autoBtn2.classList.add('active')
+        autoBtn3.classList.remove('active')
+    } else if (variables[10] == 3) {
+        autoBtn1.classList.remove('active')
+        autoBtn2.classList.remove('active')
+        autoBtn3.classList.add('active')
+    } else {
+        autoBtn1.classList.remove('active')
+        autoBtn2.classList.remove('active')
+        autoBtn3.classList.remove('active')
     }
 }
 
@@ -715,7 +748,7 @@ function changeLanguage(lang) {
     document.documentElement.lang = lang;
 }
 
-function initLanguageSwitcher() {
+function initLanguageSwitcher(variables) {
     const languageSelect = document.getElementById("languageSelect");
     const languageSwitcher = document.querySelector(".language-switcher");
     const languageButton = document.getElementById("languageButton");
@@ -745,6 +778,14 @@ function initLanguageSwitcher() {
         }
     };
 
+    $.get("IOVariables.htm")
+        .then(result => {
+            const variables = parsePLCVariables(result);
+            const plc_lang = variables[44];
+            const lang = langValue[Number(plc_lang)] || 'pl';
+            changeLanguage(lang);
+        });
+
     languageButton.addEventListener("click", (event) => {
         event.stopPropagation();
         toggleMenu();
@@ -757,6 +798,29 @@ function initLanguageSwitcher() {
             const lang = option.dataset.lang;
 
             languageSelect.value = lang;
+
+            if (lang === "pl") {
+                languageIndex = 0;
+            } else if (lang === "en") {
+                languageIndex = 1;
+            } else if (lang === "de") {
+                languageIndex = 2;
+            } else if (lang === "fr") {
+                languageIndex = 3;
+            } else if (lang === "es") {
+                languageIndex = 4;
+            } else if (lang === "ro") {
+                languageIndex = 5;
+            } else if (lang === "bg") {
+                languageIndex = 6;
+            } else if (lang === "hu") {
+                languageIndex = 7;
+            }
+
+            const url = 'IOVariables.htm';
+            const sdata = '"dbSettings".language' + '=' + languageIndex;
+            $.post(url,sdata);
+
             changeLanguage(lang);
 
             if (selectedLanguageLabel) {
@@ -788,23 +852,6 @@ function initLanguageSwitcher() {
         }
     });
 }
-function initProgramButtons() {
-    const programButtons = document.querySelectorAll(".btn-prog");
-
-    programButtons.forEach((button) => {
-        button.addEventListener("click", () => {
-            programButtons.forEach((programButton) => {
-                programButton.classList.remove("active");
-            });
-
-            button.classList.add("active");
-        });
-    });
-}
-document.addEventListener("DOMContentLoaded", () => {
-    initLanguageSwitcher();
-    initProgramButtons();
-});
 // function for change error description on the panel based on PLC variables
 const errorDescriptionArray_pl = ['Awaryjne zatrzymanie',
                                 'Niskie napięcie akumulatora',
@@ -947,7 +994,6 @@ function updateWorkMode(variables) {
     if (!manualMode) {
         return
     }
-
     const modeOn = variables[9]
     const lang = document.documentElement.lang || 'pl'
     const dictionary = translations[lang] || translations.pl
@@ -957,40 +1003,21 @@ function updateWorkMode(variables) {
 
     manualMode.textContent = modeText
 }
-
+// function for showing version of program
 function formatSoftwareVersion(value) {
-    const numericValue = parseInt(value, 10)
-
-    if (Number.isNaN(numericValue)) {
-        return 'V0.0.0'
-    }
-
-    const digits = String(numericValue).split('')
-    while (digits.length < 3) {
-        digits.push('0')
-    }
-
-    return `V${digits[0]}.${digits[1]}.${digits[2]}`
+    const digits = String(value).split('')
+        return `V${digits[0]}.${digits[1]}.${digits[2]}`
 }
-
-function updateSoftwareVersion(value) {
-    if (!softwareVersion || value === undefined || value === null || value === '') {
-        return
-    }
-
-    softwareVersion.textContent = formatSoftwareVersion(value)
-}
-
 function loadInitialVersion() {
     return $.get("IOVariables.htm")
         .then(result => {
             const variables = parsePLCVariables(result)
-            const rawVersion = variables.length > 0 ? variables[49] : ''
-            updateSoftwareVersion(rawVersion)
-            return rawVersion
-        })
-        .catch(() => {
-            updateSoftwareVersion('')
+            const rawVersion = variables[43]
+            const minutes = variables[42]
+            const hours = variables[41]
+            softwareVersion.textContent = formatSoftwareVersion(rawVersion)
+            workTimeHours.textContent = hours
+            workTimeMinutes.textContent = minutes
         })
 }
 // function for send PLC variable to start auto program based on button click
@@ -1019,7 +1046,6 @@ function stopRobot() {
     const url = 'IOVariables.htm'; 
     let postData = [];
     postData.push(escape('"virtualPilot".swEStop') + '=' + 1)
-    // postData.push(escape('"DB_MAIN".START') + '=' + 0)
     const sdata = postData.join('&');
     $.post(url,sdata);
     autoBtns.style.pointerEvents = 'auto'
